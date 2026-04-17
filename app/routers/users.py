@@ -5,11 +5,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import schemas
 from app.models import User
 from app.database import get_db
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, get_current_user
 
 router = APIRouter(prefix="/users", tags=["users"])
 
-
+@router.get("/me", response_model=schemas.User)
+async def read_users_me(current_user: User = Depends(get_current_user)):
+    return current_user
 @router.post("/", response_model=schemas.User, status_code=201)
 async def create_user(
         user: schemas.UserCreate,
@@ -26,12 +28,11 @@ async def create_user(
             detail="Email уже зарегистрирован"
         )
 
-
-    hashed_pwd = get_password_hash(user.password)
+    hashed_password = get_password_hash(user.password)
 
     db_user = User(
         email=user.email,
-        hashed_password=hashed_pwd,
+        hashed_password=hashed_password,
         is_active=user.is_active
     )
 
@@ -40,7 +41,6 @@ async def create_user(
     await db.refresh(db_user)
 
     return db_user
-
 
 @router.get("/", response_model=list[schemas.User])
 async def read_users(
@@ -54,7 +54,6 @@ async def read_users(
     users = result.scalars().all()
     return users
 
-
 @router.get("/{user_id}", response_model=schemas.User)
 async def read_user(
         user_id: int,
@@ -65,7 +64,7 @@ async def read_user(
     )
     user = result.scalar_one_or_none()
 
-    if not user:
+    if user is None:
         raise HTTPException(
             status_code=404,
             detail="Пользователь не найден"
