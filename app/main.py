@@ -1,12 +1,21 @@
 from fastapi import FastAPI
-from app.config import settings
+from app.database import engine, Base
+from app.routers import users_router
 
 app = FastAPI(
-    title=settings.app_name,
-    description="Система аутентификации и авторизации",
+    title="TestWork - Система аутентификации и авторизации",
+    description="Собственная система доступа к ресурсам",
     version="1.0.0"
 )
 
+
+@app.on_event("startup")
+async def init_db():
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+
+app.include_router(users_router)
 
 @app.get("/")
 async def root():
