@@ -86,4 +86,17 @@ async def get_current_user(
     if user is None:
         raise credentials_exception
 
+    result = await db.execute(select(User).where(User.email == token_data.email))
+    user = result.scalar_one_or_none()
+
+    if user is None:
+        raise credentials_exception
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Аккаунт деактивирован или удалён",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     return user
