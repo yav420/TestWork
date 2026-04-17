@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from app.database import engine, Base
-from app.routers import users_router, auth_router, business_router
+from app.routers import users_router, auth_router, business_router, admin_router
 from pydantic import BaseModel, EmailStr, Field, field_validator, ValidationInfo
 from typing import Optional
 
@@ -51,6 +51,7 @@ async def init_db():
 app.include_router(users_router)
 app.include_router(auth_router)
 app.include_router(business_router)
+app.include_router(admin_router)
 
 
 
