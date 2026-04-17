@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import schemas
 from app.models import User
 from app.database import get_db
+from app.core.security import get_password_hash
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -25,9 +26,12 @@ async def create_user(
             detail="Email уже зарегистрирован"
         )
 
+
+    hashed_pwd = get_password_hash(user.password)
+
     db_user = User(
         email=user.email,
-        hashed_password=user.password,
+        hashed_password=hashed_pwd,
         is_active=user.is_active
     )
 
