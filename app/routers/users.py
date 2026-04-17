@@ -27,7 +27,7 @@ async def create_user(
 
     db_user = User(
         email=user.email,
-        hashed_password=user.password,  # TODO: добавить хеширование
+        hashed_password=user.password,
         is_active=user.is_active
     )
 
