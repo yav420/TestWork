@@ -1,5 +1,11 @@
 from app.schemas.user import User, UserCreate, UserUpdate
 from app.schemas.token import Token, TokenData
+from app.schemas.permissions import (
+    RoleOut,
+    ResourceOut,
+    AccessRuleOut,
+    AccessRuleCreate,
+)
 
 __all__ = [
     "User",
@@ -7,4 +13,8 @@ __all__ = [
     "UserUpdate",
     "Token",
     "TokenData",
+    "RoleOut",
+    "ResourceOut",
+    "AccessRuleOut",
+    "AccessRuleCreate",
 ]
